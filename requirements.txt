@@ -32,10 +32,6 @@ click==8.5.1
     #   pip-tools
     #   schemathesis
     #   uvicorn
-colorama==0.4.6
-    # via
-    #   build
-    #   pytest
 coverage[toml]==7.17.3
     # via pytest-cov
 cyclonedx-python-lib==11.12.0
@@ -73,7 +69,7 @@ idna==3.20
     #   requests
 iniconfig==2.3.1
     # via pytest
-jsonschema-rs==0.61.2
+jsonschema-rs==0.63.2
     # via schemathesis
 license-expression==30.4.4
     # via cyclonedx-python-lib
@@ -155,7 +151,7 @@ rich==15.0.0
     #   schemathesis
 ruff==0.17.5
     # via -r requirements.in
-schemathesis==4.33.4
+schemathesis==4.34.4
     # via -r requirements.in
 sortedcontainers==2.4.0
     # via
@@ -190,6 +186,8 @@ urllib3==2.8.0
     # via requests
 uvicorn[standard]==0.54.0
     # via -r requirements.in
+uvloop==0.23.0
+    # via uvicorn
 watchfiles==1.3.0
     # via uvicorn
 websockets==17.4
