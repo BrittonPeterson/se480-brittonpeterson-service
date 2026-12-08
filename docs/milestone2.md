@@ -21,7 +21,4 @@ The service also gained things the proposal didn't ask for. `/metrics` has reque
 
 ## What is next for the final
 
-- The action items in `docs/postmortem.md`: decide in Week 6 how the overlap check and the write become one step, then make `tests/test_concurrency.py` pass and remove its `xfail`.
-- A durable store, so holds survive Render's restarts.
-- Count overlapping confirmed holds in `/metrics`. The count should always read zero.
-- The safety case around the fix, due Fri Dec 4.
+See [docs/final-report.md](final-report.md). H1 stays accepted in writing with Lab 7 evidence; a durable store and a real lock remain future work.

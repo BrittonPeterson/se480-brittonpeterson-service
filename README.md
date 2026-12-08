@@ -32,7 +32,7 @@ Lint the API spec, then start the mock:
 
     make test
 
-That is `python -m pytest -q`: the smoke test, unit tests for every operation and error, direct tests of `app/rules.py`, the 500 handler test, the contract tests (Schemathesis against `openapi.yaml`, plus the drift check that the code and the spec declare the same operations), the Lab 5 logging, health, and metrics tests in `tests/test_observability.py`, and `tests/test_concurrency.py`. The last one is expected to fail and is reported as `1 xfailed`. See Known limits.
+That is `python -m pytest -q`: the smoke test, unit tests for every operation and error, direct tests of `app/rules.py`, the 500 handler test, the contract tests (Schemathesis against `openapi.yaml`, plus the drift check that the code and the spec declare the same operations), the Lab 5 logging, health, and metrics tests in `tests/test_observability.py`, `tests/test_concurrency.py`, and the Lab 7 overlap invariant tests in `tests/test_overlap_invariant.py`. Two tests are expected to fail (strict `xfail`) for hazard H1. See Known limits.
 
 The first contract run in Lab 3 accepted a create body that set `player_count` to null. The spec does not allow null for that field, only omitting it, so the models now reject an explicit null. The same rule applies to the other optional fields.
 
@@ -106,10 +106,13 @@ Counters live in the process and start from zero on every restart.
 **Milestone 2:** [docs/milestone2.md](docs/milestone2.md).
 
 ## Known limits
-- **Double booking under concurrent requests.** The overlap check reads the store and then writes to it with no lock, so two near-simultaneous creates for the same window can both return 201. This is the failure the design sheet names. It happened in 1 of 20 simultaneous pairs against Render, reproduced by [`scripts/double_hold.py`](scripts/double_hold.py). [`tests/test_concurrency.py`](tests/test_concurrency.py) reproduces it every time as an expected failure. Written up in [docs/postmortem.md](docs/postmortem.md). The fix is the Week 6 store decision and the final.
-- **The store is in memory.** Every reservation is lost when Render restarts the instance, which on the free plan happens after about fifteen idle minutes. That is also Week 6.
+Accepted in writing in [docs/hazards.md](docs/hazards.md); each maps to a hazard there.
+
+- **H1 — Double booking under concurrent requests.** The overlap check reads the store and then writes to it with no lock, so two near-simultaneous creates for the same window can both return 201. Reproduced by [`scripts/double_hold.py`](scripts/double_hold.py). [`tests/test_concurrency.py`](tests/test_concurrency.py) and [`tests/test_overlap_invariant.py`](tests/test_overlap_invariant.py) are strict expected failures for SR1. Written up in [docs/postmortem.md](docs/postmortem.md).
+- **H3 — The store is in memory.** Every reservation is lost when Render restarts the instance, which on the free plan happens after about fifteen idle minutes. Players can still hold confirmations that no longer exist in the service.
+- **H4 — No login.** Anyone with a reservation id can cancel a confirmed hold.
+- **H2 — No idempotent create.** If the connection drops after the server confirms a hold, a retry can 409 against a reservation the client never saw.
 - **`/metrics` is public, and its counters reset on restart.** It shows only counts by route template, with no ids or names. A restart, including Render's sleep, starts every count from zero, so a window longer than the current process can't be measured from it.
-- **No login.** Anyone with a reservation id can cancel it.
 - **Audit findings:** none stand. `pip-audit` reports no known vulnerabilities in the pinned versions.
 - **Coverage floor:** still 85, not lowered.
 
@@ -119,6 +122,8 @@ Counters live in the process and start from zero on every restart.
 - `scripts/double_hold.py` — races pairs of identical holds against a running service and reports any that were both accepted
 - `scripts/slo_load.py` — sends load along the journey and computes the SLI from `/metrics`
 - `docs/slo.md`, `docs/postmortem.md`, `docs/milestone2.md` — the Lab 5 SLO, the double-booking postmortem, and the Milestone 2 status page; `docs/milestone2-transcript.md` is the demo video's transcript
+- `docs/hazards.md` — Lab 7 losses, hazards, guide-word table, and safety requirements
+- `docs/final-report.md` — the final project report and safety case fragment
 - `client/example.py` — a small client that lists tables, shows a day's openings, holds one, and shows a conflict in sentences
 - `docs/proposal.md` — the Milestone 1 proposal
 - `openapi.yaml` — the Table Hold API spec
@@ -143,3 +148,4 @@ Lab 2: Cursor drafted `openapi.yaml`, `.spectral.yaml`, the Makefile, `design-sh
 Lab 3: Cursor drafted the service (`app/models.py`, `app/errors.py`, `app/rules.py`, `app/store.py`, the routers), the unit and contract tests, `client/example.py`, `schemathesis.toml`, `docs/proposal.md`, and the Lab 3 README sections, following the course reference shape and this spec. After the review, Cursor also drafted the openings operation and the past-hold rule, with their spec text and tests. I am responsible for every line.
 Lab 4: Cursor copied in the template toolchain (`requirements.in`, the pinned `requirements.txt`, the `pyproject.toml` blocks, the Makefile targets, the CI steps, `.github/dependabot.yml`) and wrote the last-resort 500 handler in `app/errors.py`. It also moved the remaining rules from the routers into `app/rules.py`, fixed the ruff findings, added `additionalProperties: false` to the spec, and wrote the new tests: `tests/test_rules.py`, `tests/test_errors.py`, and the new cases in `tests/test_reservations.py`. It drafted the Lab 4 README sections. I am responsible for every line.
 Lab 5: Cursor wrote `app/observability.py` (following the course reference shape), the `/health` and `/metrics` changes, the conflict counter, `tests/test_observability.py`, `tests/test_concurrency.py`, both scripts in `scripts/`, and drafts of `docs/slo.md`, `docs/postmortem.md`, `docs/milestone2.md`, and the Lab 5 README sections. It also ran the measurements quoted in them. I am responsible for every line.
+Lab 7: Cursor drafted `docs/hazards.md`, `docs/final-report.md`, `rules.overlapping_confirmed_pairs`, and `tests/test_overlap_invariant.py`, and answered the task-7 review questions on the hazards table (one finding kept, one rejected, recorded under the table). I am responsible for every line.

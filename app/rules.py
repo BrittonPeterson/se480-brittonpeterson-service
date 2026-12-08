@@ -186,3 +186,18 @@ def find_conflict(
         if overlaps(starts_at, ends_at, existing.starts_at, existing.ends_at):
             return existing
     return None
+
+
+def overlapping_confirmed_pairs(reservations) -> list[tuple]:
+    """Pairs of confirmed holds whose windows overlap. Empty means the store kept its promise.
+
+    Lab 7 evidence for H1. find_conflict tries to keep this empty before a write;
+    nothing in the store re-checks after two writes land.
+    """
+    confirmed = [row for row in reservations if row.status == "confirmed"]
+    pairs: list[tuple] = []
+    for index, left in enumerate(confirmed):
+        for right in confirmed[index + 1 :]:
+            if overlaps(left.starts_at, left.ends_at, right.starts_at, right.ends_at):
+                pairs.append((left.reservation_id, right.reservation_id))
+    return pairs
